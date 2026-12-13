@@ -1,0 +1,1 @@
+Component({properties:{visible:Boolean,title:String,softMask:Boolean,busy:Boolean},methods:{cancel(){if(this.data.busy)return;this.triggerEvent('cancel')},confirm(){if(this.data.busy)return;this.triggerEvent('confirm')},stop(){}}})

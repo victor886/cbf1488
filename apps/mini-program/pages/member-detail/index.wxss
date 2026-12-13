@@ -1,0 +1,15 @@
+.member-screen {padding-top:calc(var(--status-height, 84.6154rpx) + 38.4615rpx);}.member-nav {display:flex;align-items:center;gap:38.4615rpx;height:76.9231rpx;margin-bottom:11.5385rpx;font-size:36.5385rpx;font-weight:700;}.member-nav button {font-size:53.8462rpx;width:46.1538rpx;line-height:76.9231rpx;}
+.member-hero {padding:23.0769rpx 0;margin-bottom:30.7692rpx;}.hero-top {display:flex;gap:30.7692rpx;align-items:center;}.hero-top .avatar {width:123.0769rpx;height:123.0769rpx;font-size:30.7692rpx;}.hero-copy {display:flex;flex-direction:column;gap:15.3846rpx;font-size:25.0000rpx;}.name-row {display:flex;align-items:center;gap:23.0769rpx;}.name {font-size:48.0769rpx;line-height:57.6923rpx;font-weight:700;}.badge {padding:3.8462rpx 15.3846rpx;border-radius:23.0769rpx;background:rgba(23,201,100,.12);color:#74d88f;font-size:23.0769rpx;line-height:38.4615rpx;white-space:nowrap;}
+.stats {display:flex;gap:23.0769rpx;margin-top:30.7692rpx;}.stats view {flex:1;display:flex;flex-direction:column;gap:7.6923rpx;padding:15.3846rpx 0;}.stat-value {font-size:42.3077rpx;font-weight:700;line-height:50rpx;}.stat-label {font-size:21.1538rpx;color:#b8cde7;}.cyan,.view-all {color:#89e9f6;}.view-all {font-size:25.0000rpx;font-weight:500;}
+.history {margin-top:23.0769rpx;}.history-row {display:flex;align-items:center;gap:23.0769rpx;padding:23.0769rpx 0;}.history-date {color:#89e9f6;font-size:25.0000rpx;font-weight:700;}.history-title {flex:1;font-size:26.9231rpx;line-height:40.3846rpx;}.empty {display:block;padding:23.0769rpx 0;color:#b8cde7;}.video-heading {margin:30.7692rpx 0 23.0769rpx;}.player-video,.video-empty {width:100%;height:334.6154rpx;border-radius:46.1538rpx;overflow:hidden;background:rgba(0,0,0,.26);}.video-empty {display:flex;align-items:center;justify-content:center;color:#b8cde7;}.video-title {display:block;margin-top:23.0769rpx;font-size:26.9231rpx;}
+
+.video-empty {background:rgba(9,27,46,.6);}.play-button {width:92.3077rpx;height:92.3077rpx;display:flex;align-items:center;justify-content:center;border-radius:46.1538rpx;background:#087ccb;color:#f7fbff;font-size:30.7692rpx;font-weight:700;}.nav-glow {position:fixed;pointer-events:none;left:111.5385rpx;bottom:-84.6154rpx;width:688.4615rpx;height:419.2308rpx;}
+
+/* Node 8:88 keeps the 626px body viewport clear of its fixed glass navigation. */
+.member-screen {min-height:0;padding-bottom:0;}.member-content {display:block;height:calc(100vh - var(--status-height,84.6154rpx) - 334.6154rpx);}
+.member-nav button {margin:0;flex-shrink:0;}
+.member-screen button.play-button {width:92.3077rpx;flex-shrink:0;}
+
+.photo-heading {margin-top:46.1538rpx;margin-bottom:30.7692rpx;}.photo-wall {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15.3846rpx;}.photo-wall image {width:100%;height:211.5385rpx;border-radius:23.0769rpx;}
+
+.photo-wall image {background:#102541;}

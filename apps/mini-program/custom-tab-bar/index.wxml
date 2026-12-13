@@ -1,0 +1,6 @@
+<view class="tabbar {{team ? 'team-bar' : ''}} {{selected === 0 ? 'activity-bar' : ''}} {{selected === 3 ? 'profile-bar' : ''}} {{selected === 3 && signedIn ? 'signed-bar' : ''}}">
+ <block wx:for="{{team ? teamSet : detail ? detailSet : selected === 3 && signedIn ? signedSet : sets[selected]}}" wx:key="pagePath"><view wx:if="{{team && index === 2}}" class="create-slot"><button class="create-button" bindtap="createMatch" aria-label="新建比赛">＋</button></view><view class="tab {{selected === index ? 'active' : ''}}" data-path="{{item.pagePath}}" data-index="{{index}}" bindtap="switchTab" role="button" aria-label="{{item.text}}" aria-current="{{selected === index}}">
+  <image class="tab-icon" src="{{item.icon}}" webp mode="aspectFit" />
+  <text class="tab-label">{{item.text}}</text>
+ </view></block>
+</view>

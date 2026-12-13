@@ -1,0 +1,7 @@
+{
+  "name": "cbf1488-mini",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "description": "Native WeChat Mini Program CloudBase event-function API gateway"
+}

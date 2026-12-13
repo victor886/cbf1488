@@ -1,0 +1,18 @@
+.identity-screen {padding-top:calc(var(--status-height,84.6154rpx) + 30.7692rpx);}
+.identity-screen .back-header {margin-bottom:76.9231rpx;}
+.identity-eyebrow {display:block;color:#73e5f7;font-size:23.0769rpx;line-height:34.6154rpx;}
+.identity-title {display:block;margin-top:15.3846rpx;font-size:50rpx;font-weight:500;line-height:75rpx;}
+.identity-copy {display:block;margin-top:19.2308rpx;color:#b0c9e3;font-size:26.9231rpx;line-height:44.2308rpx;}
+.role-list {display:flex;flex-direction:column;gap:30.7692rpx;margin-top:61.5385rpx;}
+.identity-screen button.role-card {width:100%;display:flex;align-items:center;gap:23.0769rpx;padding:30.7692rpx;min-height:192.3077rpx;border-radius:46.1538rpx;background:#22395d;border:1.9231rpx solid rgba(125,156,194,.45);text-align:left;white-space:normal;}
+.identity-screen button.role-card.current {border-color:#73e5f7;background:rgba(115,229,247,.10);}
+.role-symbol {width:84.6154rpx;height:84.6154rpx;border-radius:26.9231rpx;background:rgba(176,201,227,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.role-symbol image {width:42.3077rpx;height:42.3077rpx;}
+.role-copy {display:flex;flex:1;min-width:0;flex-direction:column;gap:11.5385rpx;}
+.role-name {font-size:32.6923rpx;font-weight:500;line-height:50rpx;}
+.role-description {font-size:23.0769rpx;color:#b0c9e3;line-height:38.4615rpx;}
+.role-state {flex-shrink:0;font-size:23.0769rpx;color:#73e5f7;}
+.binding-note {display:block;margin-top:38.4615rpx;color:#b0c9e3;font-size:23.0769rpx;line-height:38.4615rpx;}
+.role-error {margin-top:30.7692rpx;color:#f9cb87;font-size:25rpx;line-height:40rpx;}.role-error button {color:#73e5f7;margin-top:20rpx;}
+.switch-layer {position:fixed;inset:0;z-index:200;background:rgba(11,21,49,.85);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28rpx;font-size:28rpx;}
+.switch-spinner {width:48rpx;height:48rpx;border:4rpx solid rgba(115,229,247,.2);border-top-color:#73e5f7;border-radius:50%;animation:turn 1s linear infinite;}@keyframes turn {to {transform:rotate(360deg);}}

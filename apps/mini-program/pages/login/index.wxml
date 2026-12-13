@@ -1,0 +1,11 @@
+<design-background frame="103-762" />
+<view class="screen login-screen" style="{{layout}}">
+ <view class="back-header"><button class="back-button" bindtap="goBack" aria-label="返回"><image src="{{assets.imgArrowLeft}}" mode="aspectFit" webp /></button><text>手机号快捷登录</text></view>
+ <view class="brand"><image class="mascot" src="{{assets.imgCbf1488Logo}}" mode="aspectFit" /><text class="welcome">欢迎回到球场</text><text class="subtitle">使用微信绑定的手机号登录</text></view>
+ <button wx:if="{{preview || !agreed}}" class="primary login-button" bindtap="login">手机号快捷登录</button>
+ <button wx:else class="primary login-button" open-type="getPhoneNumber|agreePrivacyAuthorization" bindgetphonenumber="onGetPhoneNumber" loading="{{loading}}" disabled="{{loading}}">{{loading ? '登录中…' : '手机号快捷登录'}}</button>
+ <view class="agreement"><view class="checkbox {{agreed ? 'checked' : ''}}" bindtap="toggleAgree" role="checkbox" aria-checked="{{agreed}}"><text wx:if="{{agreed}}">✓</text></view><text bindtap="toggleAgree">已阅读并同意</text><text class="link" bindtap="showAgreement" data-kind="用户协议">《用户协议》</text><text>和</text><text class="link" bindtap="showPrivacy" data-kind="隐私政策">《隐私政策》</text></view>
+ <view wx:if="{{message}}" class="login-message"><image src="{{reminderAssets.imgCircleExclamation}}" mode="aspectFit" webp /><text>{{message}}</text></view>
+</view>
+
+<view wx:if="{{showAgreementSheet}}" class="agreement-overlay"><view class="agreement-sheet"><text class="sheet-title">阅读并同意后继续</text><text class="sheet-copy">《用户协议》与《隐私政策》</text><scroll-view scroll-y class="terms-copy"><text>欢迎使用 CBF1488。你可以浏览活动、队员及出勤信息，自主决定是否登录。登录使用微信授权的手机号，用于验证账号。登录后须由队务核实并确认绑定队员身份，才能报名。报名、取消及费用以具体活动说明和你的确认操作为准；登录不会自动报名或扣费。请提供真实资料，不冒用他人身份，不发布违法或侵害他人权益的内容。你可以在设置中退出登录。个人信息处理、联系方式及删除或注销申请方式详见</text><text class="link" bindtap="showPrivacy">《隐私保护指引》</text><text>。</text></scroll-view><view class="sheet-actions"><button bindtap="closeAgreement">取消</button><button class="accept" bindtap="acceptAgreement">同意并继续</button></view></view></view>

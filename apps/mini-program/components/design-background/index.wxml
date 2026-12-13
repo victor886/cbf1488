@@ -1,0 +1,13 @@
+<view class="background {{theme}}" aria-hidden="true">
+ <image wx:if="{{theme === 'team'}}" class="team-background" src="/assets/figma/member-confirmation/background.svg" mode="scaleToFill" />
+ <block wx:elif="{{theme === 'profile'}}">
+  <image class="profile-blue" src="{{profile.imgEllipse}}" webp mode="aspectFit" />
+  <image class="profile-cyan" src="{{profile.imgEllipse1}}" webp mode="aspectFit" />
+ </block>
+ <block wx:else>
+  <image wx:if="{{base.imgCbfBackgroundDarkGradient}}" class="result-gradient" src="{{base.imgCbfBackgroundDarkGradient}}" mode="aspectFit" webp />
+  <image class="glow lower" src="{{base.imgAmbientGlow}}" webp mode="aspectFit" />
+  <image class="glow left" src="{{base.imgAmbientGlow1}}" webp mode="aspectFit" />
+  <image class="glow upper" src="{{base.imgAmbientGlow2}}" webp mode="aspectFit" />
+ </block>
+</view>

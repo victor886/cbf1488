@@ -37,12 +37,12 @@ function StatusLine() {
   );
 }
 
-export function PageFrame({ children, dark = false, bottom, overlay }: { children: React.ReactNode; dark?: boolean; bottom?: React.ReactNode; overlay?: React.ReactNode }) {
+export function PageFrame({ children, dark = false, bottom, overlay, wide = false }: { children: React.ReactNode; dark?: boolean; bottom?: React.ReactNode; overlay?: React.ReactNode; wide?: boolean }) {
   return (
-    <View style={styles.frame}>
+    <View className={wide ? "admin-wide-frame" : undefined} style={wide ? { flex: 1, minHeight: "100%", backgroundColor: "#0b1531", overflow: "hidden" } : styles.frame}>
       <Backdrop dark={dark} />
-      <SafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
-        <StatusLine />
+      <SafeAreaView edges={["top", "bottom"]} className={wide ? "admin-wide-safe" : undefined} style={wide ? { flex: 1, width: "100%", maxWidth: "100%", alignSelf: "stretch" } : styles.safeArea}>
+        {wide ? null : <StatusLine />}
         {children}
         {bottom}
         {overlay}
@@ -67,13 +67,13 @@ export function SuccessToast({ message, onClose }: { message: string; onClose: (
   );
 }
 
-export function PageHeader({ title, right, onBack }: { title: string; right?: React.ReactNode; onBack?: () => void }) {
+export function PageHeader({ title, right, onBack, wide = false }: { title: string; right?: React.ReactNode; onBack?: () => void; wide?: boolean }) {
   return (
-    <View style={styles.header}>
+    <View className={wide ? "admin-wide-header" : undefined} style={styles.header}>
       {onBack ? <Pressable accessibilityRole="button" onPress={onBack} style={styles.backHit}><Text style={styles.backText}>‹</Text></Pressable> : null}
       <Text style={styles.pageTitle}>{title}</Text>
       <View style={styles.headerSpacer} />
-      {right || <View style={styles.capsule}><Text style={styles.capsuleText}>•••　⊙</Text></View>}
+      {right || (wide ? null : <View style={styles.capsule}><Text style={styles.capsuleText}>•••　⊙</Text></View>)}
     </View>
   );
 }

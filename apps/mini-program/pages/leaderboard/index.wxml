@@ -1,0 +1,13 @@
+<design-background frame="7-102" theme="leaderboard" />
+<view class="screen" style="{{layout}}">
+ <view class="screen-header"><text class="screen-title">出勤榜</text><view class="avatar header-avatar">CB</view></view>
+ <view class="summary">
+  <view class="season-row"><picker range="{{seasons}}" range-key="label" value="{{seasonIndex}}" bindchange="chooseSeason"><view class="season-picker"><text>{{seasons[seasonIndex].label}}</text><image src="{{assets.imgIconChevronDown}}" webp mode="aspectFit" /></view></picker><text class="season-chip">本赛季</text></view>
+  <view class="completed"><text class="completed-count">{{completedMatches}}</text><text class="muted">场已完成活动</text></view>
+  <view class="summary-stats"><view><text class="stat-label">出勤率</text><text class="stat-value">{{attendanceRate}}</text></view><view><text class="stat-label">缺席</text><text class="stat-value">{{absence}}</text></view></view>
+ </view>
+ <view class="periods"><view wx:for="{{periods}}" wx:key="key" class="period {{period === item.key ? 'chosen' : ''}}" data-period="{{item.key}}" bindtap="choosePeriod">{{item.label}}</view></view>
+ <view class="section-heading"><text>球员排名</text><text class="section-meta">共 {{memberCount}} 位队员</text></view>
+ <view wx:if="{{loading}}" class="state">加载中…</view><view wx:elif="{{error}}" class="state"><text>{{error}}</text><button class="retry" bindtap="retry">重试</button></view><brand-empty wx:elif="{{!rows.length}}" message="暂无出勤记录" inline="{{true}}" />
+ <scroll-view wx:else scroll-y="{{true}}" class="ranking"><view wx:for="{{rows}}" wx:key="id" class="rank-row" data-id="{{item.id}}" bindtap="openMember"><text class="rank-number {{index < 3 ? 'top-rank' : ''}}">{{item.rankLabel}}</text><view class="avatar"><image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" /><text wx:else>{{item.initial}}</text></view><view class="rank-info"><text class="rank-name">{{item.name}}</text><text class="rank-role">{{item.position}} · #{{item.number}}</text></view><text class="rank-count {{!item.attendance ? 'muted' : ''}}">{{item.attendance}} 次</text></view></scroll-view>
+</view>

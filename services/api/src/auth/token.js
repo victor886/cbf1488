@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import { roleMetadata } from './roles.js'
 
 function encode(value) {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -7,7 +8,7 @@ function encode(value) {
 export function createToken(user, secret, lifetimeSeconds = 60 * 60 * 24 * 7) {
   const now = Math.floor(Date.now() / 1000)
   const header = encode({ alg: 'HS256', typ: 'JWT' })
-  const payload = encode({ sub: user.id, role: user.role, iat: now, exp: now + lifetimeSeconds })
+  const payload = encode({ sub: user.id, role: roleMetadata(user).role, memberId: user.memberId || null, iat: now, exp: now + lifetimeSeconds })
   const data = `${header}.${payload}`
   const signature = crypto.createHmac('sha256', secret).update(data).digest('base64url')
   return `${data}.${signature}`

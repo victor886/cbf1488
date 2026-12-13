@@ -1,0 +1,14 @@
+<design-background theme="team" />
+<view class="screen confirmation-screen" style="{{layout}}">
+ <view class="confirmation-header"><button bindtap="goBack" aria-label="返回">‹</button><text>会员确认</text></view>
+ <view wx:if="{{loading}}" class="state">加载中…</view>
+ <view wx:elif="{{error && !rows.length}}" class="state"><text>{{error}}</text><button class="retry" bindtap="load">重试</button></view>
+ <brand-empty wx:elif="{{!rows.length}}" message="暂无待确认会员" />
+ <block wx:else>
+  <text class="pending-count">待确认 {{rows.length}}</text>
+  <view class="confirmation-list"><view wx:for="{{rows}}" wx:key="accountId" class="confirmation-card">
+   <view class="member-line"><text class="member-name">{{item.name || item.memberName || '微信用户'}}{{item.number ? ' · ' + item.number + '号' : ''}}</text><text class="member-phone">{{item.phone}}</text></view>
+   <view class="decision-actions"><button class="reject" data-id="{{item.accountId}}" data-action="reject" bindtap="decide" disabled="{{!!busyId}}" loading="{{busyId === item.accountId && busyAction === 'reject'}}">拒绝</button><button class="confirm" data-id="{{item.accountId}}" data-action="confirm" bindtap="decide" disabled="{{!!busyId}}" loading="{{busyId === item.accountId && busyAction === 'confirm'}}">确认</button></view>
+  </view></view>
+ </block>
+</view>

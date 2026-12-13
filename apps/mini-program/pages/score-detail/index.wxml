@@ -1,0 +1,25 @@
+<design-background frame="183-1749" />
+<view class="screen score-screen" style="{{layout}}">
+ <view class="detail-nav"><button bindtap="goBack" aria-label="返回"><image src="{{assets.imgIconBack}}" webp mode="aspectFit" /></button><text>比分详情</text></view>
+ <view wx:if="{{loading}}" class="state">加载中…</view>
+ <view wx:elif="{{error}}" class="state"><text>{{error}}</text><button class="retry" bindtap="load">重试</button></view>
+ <scroll-view wx:elif="{{final}}" class="score-content" scroll-y="{{true}}" show-scrollbar="{{false}}">
+  <view class="score-sections">
+   <text class="round">{{final.round}} · 已结束</text>
+   <view class="score-panel">
+    <text class="match-name">{{match.title}}</text>
+    <view class="scoreboard"><view class="team"><image src="{{assets.imgIconBall}}" mode="aspectFit" webp /><text>{{final.teamA}}</text></view><view class="total"><text>{{final.scoreA}} : {{final.scoreB}}</text><text>全场比分</text></view><view class="team"><image src="{{assets.imgIconBall}}" mode="aspectFit" webp /><text>{{final.teamB}}</text></view></view>
+    <text class="meta">{{match.timeLabel}} · {{match.location}}</text>
+   </view>
+   <view class="section-heading">分节比分</view>
+   <view class="score-table">
+    <view class="table-row table-head"><text>球队</text><text>一节</text><text>二节</text><text>三节</text><text>四节</text><text>总分</text></view>
+    <block wx:for="{{result.periodScores}}" wx:key="label"><view class="separator" /><view class="table-row"><text>{{item.label}}</text><text wx:for="{{item.quarters}}" wx:for-item="quarter" wx:for-index="quarterIndex" wx:key="key">{{quarter.value}}</text><text class="cyan">{{item.total}}</text></view></block>
+    <brand-empty wx:if="{{!result.periodScores.length}}" message="暂无分节比分" inline="{{true}}" />
+   </view>
+   <view class="score-description"><text class="description-heading">比分说明</text><text class="description">{{result.scoreNote || '全场比分为各节得分之和。'}}</text><text class="updated">更新于 {{updatedLabel}}</text></view>
+  </view>
+ </scroll-view>
+ <brand-empty wx:else message="比分待公布" />
+</view>
+<view class="bottom-action"><button class="secondary" bindtap="goBack">返回比赛结果</button></view>

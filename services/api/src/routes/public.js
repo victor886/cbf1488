@@ -60,6 +60,7 @@ export function createPublicRouter(repository) {
     const privateAccess = req.auth?.role === 'admin' || req.auth?.id === member.id
     res.json({ ok: true, data: {
       ...publicMemberFields(member),
+      photos: (member.photos || []).map(p => ({id:p.id,title:p.title,kind:p.kind,thumbUrl:p.thumbUrl,url:p.url})),
       attendance: completedMatches.length,
       attendanceStats,
       games: participation.length,
@@ -125,6 +126,17 @@ export function createPublicRouter(repository) {
       completedMatches: participation.filter(match => match.status === 'completed').sort((a, b) => b.startAt.localeCompare(a.startAt)),
       charges: charges.filter(item => item.memberId === member.id).sort((a, b) => b.date.localeCompare(a.date))
     } })
+  }))
+
+  router.get('/me/records', requireUser, route(async (req, res) => {
+    if (req.auth.role !== 'member' && !(req.auth.role === 'admin' && req.auth.memberId)) throw new ApiError(403, 'MEMBER_ONLY', '请先联系队务绑定队员身份')
+    const [member,matches,charges] = await Promise.all([memberById(repository,req.auth.id),repository.list('matches'),repository.list('charges')])
+    const participation = matches.filter(m => m.signups?.some(s => s.memberId === member.id)).sort((a,b)=>b.startAt.localeCompare(a.startAt))
+    const completed = participation.filter(m=>m.status==='completed')
+    const honors = completed.filter(m=>m.result?.published && m.result.teams?.some(t=>t.name===m.result.champion && t.players?.some(p=>p.memberId===member.id))).map(m=>({id:m.id,title:m.title,label:'冠军 · '+m.result.champion,date:m.startAt,matchId:m.id}))
+    const matchPhotos = participation.flatMap(m=>(m.images||[]).map((url,i)=>({id:m.id+'_'+i,url,title:m.title,matchId:m.id,date:m.startAt})))
+    const photos = [...(member.photos || []).map(p=>({id:p.id,title:p.title,url:p.url,thumbUrl:p.thumbUrl,kind:p.kind})),...matchPhotos]
+    res.json({ok:true,data:{charges:charges.filter(c=>c.memberId===member.id).sort((a,b)=>b.date.localeCompare(a.date)),attendance:completed.map(m=>({id:m.id,title:m.title,date:m.startAt,matchId:m.id,label:'已到场'})),honors,photos,registrations:participation.map(m=>({id:m.id,title:m.title,date:m.startAt,matchId:m.id,status:m.status}))}})
   }))
 
   router.get('/matches/:matchId/results', route(async (req, res) => {

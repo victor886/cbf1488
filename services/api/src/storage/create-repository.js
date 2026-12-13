@@ -1,5 +1,4 @@
 import { config } from '../config.js'
-import { LocalRepository } from './local-repository.js'
 import { PostgresRepository } from './postgres-repository.js'
 import { CloudBaseRepository } from './cloudbase-repository.js'
 
@@ -8,6 +7,7 @@ export async function createRepository() {
     ? new PostgresRepository(config.databaseUrl, config.databasePoolMax)
     : config.storageDriver === 'cloudbase'
       ? new CloudBaseRepository(config.cloudbaseEnvId, config.cloudbaseApiKey)
-      : new LocalRepository(config.localDataFile, config.uploadDir)
+      : null
+  if (!repository) throw new Error('请选择 CloudBase 存储；不启用本地业务数据库。')
   return repository.init()
 }

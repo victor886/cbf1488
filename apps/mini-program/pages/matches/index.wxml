@@ -1,0 +1,20 @@
+<design-background />
+<view class="screen matches-screen" style="{{layout}}">
+ <view class="activity-header">比赛报名</view>
+ <view class="activity-content">
+  <input class="search" value="{{keyword}}" bindinput="search" placeholder="请输入关键字搜索" placeholder-class="search-placeholder" confirm-type="search" />
+  <view class="filters"><view wx:for="{{filters}}" wx:key="key" class="filter {{filter === item.key ? 'selected' : ''}}" bindtap="chooseFilter" data-key="{{item.key}}">{{item.label}}</view></view>
+  <view wx:if="{{loading}}" class="state">加载中…</view>
+  <view wx:elif="{{error}}" class="state"><text class="state-title">暂时无法加载</text><text class="state-copy">{{error}}</text><button class="retry" bindtap="retry">重试</button></view>
+  <brand-empty wx:elif="{{!visibleMatches.length}}" message="{{keyword ? '暂无匹配的活动' : '暂无活动'}}" />
+  <view wx:else class="match-list">
+   <view wx:for="{{visibleMatches}}" wx:key="id" class="match-card" bindtap="openMatch" data-id="{{item.id}}">
+    <text class="card-title">{{item.title}}</text>
+    <view class="meta"><text>{{item.dateLabel}}</text><text>{{item.location}}</text></view>
+    <view class="roster"><view class="avatars"><view wx:for="{{item.roster}}" wx:for-item="person" wx:key="memberId" class="avatar"><image wx:if="{{person.avatar}}" src="{{person.avatar}}" mode="aspectFill" /><text wx:else>{{person.initial}}</text></view></view><text>{{item.registeredCount}}/{{item.maxPlayers}}人已报名</text></view>
+    <text class="status {{item.status}}">{{item.statusLabel}}</text>
+    <image class="cover" src="{{item.cover}}" mode="aspectFill" />
+   </view>
+  </view>
+ </view>
+</view>

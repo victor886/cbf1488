@@ -1,0 +1,15 @@
+// Install sharp in isolated .local/players-import/tooling; never in the runtime bundle.
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.resolve(__dirname,'../../..');const sharp=require(path.join(root,'.local/players-import/tooling/node_modules/sharp'));
+const file=path.join(root,'.local/players-import/manifest.json');const m=JSON.parse(fs.readFileSync(file));
+(async()=>{
+ if(process.argv.includes('--contact')){
+  const tiles=[];for(let i=0;i<m.players.length;i++){const p=m.players[i];const input=path.join(root,process.argv.includes('--avatars')?p.sources[0].variants.avatar.path:p.sources[0].path);const buffer=await sharp(input).rotate().resize(240,160,{fit:'contain',background:'white'}).jpeg().toBuffer();tiles.push({input:buffer,left:(i%4)*240,top:Math.floor(i/4)*190});const svg=Buffer.from(`<svg width="240" height="30"><text x="10" y="23" font-size="18">${i+1}. ${p.name}</text></svg>`);tiles.push({input:svg,left:(i%4)*240,top:Math.floor(i/4)*190+160})}await sharp({create:{width:960,height:760,channels:3,background:'white'}}).composite(tiles).jpeg().toFile(path.join(root,'.local/players-import/contact.jpg'));return
+ }
+ let bytes=0;for(const p of m.players){for(let i=0;i<p.sources.length;i++){const s=p.sources[i],src=path.join(root,s.path);for(const [label,edge,quality] of [['thumb',480,72],['display',1280,78]]){const dest=path.join(root,s.variants[label].path);await sharp(src).rotate().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).jpeg({quality,mozjpeg:true}).toFile(dest);const b=fs.readFileSync(dest);s.variants[label]={path:path.relative(root,dest),bytes:b.length,sha256:crypto.createHash('sha256').update(b).digest('hex')};bytes+=b.length}
+  // Avatar is deliberately chosen by named folder, never by face recognition.
+  if(i===0){const dest=path.join(root,s.variants.avatar.path);const meta=await sharp(src).metadata();const side=Math.round(Math.min(meta.width,meta.height)*(meta.width<meta.height?.48:.60));await sharp(src).extract({left:Math.round((meta.width-side)/2),top:Math.round(meta.height*.02),width:side,height:side}).resize(256,256).jpeg({quality:78,mozjpeg:true}).toFile(dest);const b=fs.readFileSync(dest);s.variants.avatar={path:path.relative(root,dest),bytes:b.length,sha256:crypto.createHash('sha256').update(b).digest('hex')};p.avatarSource=s.sha256;bytes+=b.length}else {if(s.variants.avatar)fs.rmSync(path.join(root,s.variants.avatar.path),{force:true});delete s.variants.avatar}
+ }}
+ for(const [label,edge] of [['thumb',480],['display',1280]]){const v=m.team[label],dest=path.join(root,v.path);await sharp(path.join(root,'players_info/社家梦个人照/大合照.jpg')).rotate().resize({width:edge,withoutEnlargement:true}).jpeg({quality:78,mozjpeg:true}).toFile(dest);const b=fs.readFileSync(dest);m.team[label]={path:v.path,bytes:b.length,sha256:crypto.createHash('sha256').update(b).digest('hex')};bytes+=b.length}
+ fs.writeFileSync(file,JSON.stringify(m,null,2),{mode:0o600});console.log(JSON.stringify({players:m.players.length,bytes,photos:m.players.reduce((n,p)=>n+p.sources.length,0)}))
+})().catch(e=>{console.error(e.message);process.exit(1)})

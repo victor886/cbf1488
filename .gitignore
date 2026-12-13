@@ -10,6 +10,8 @@ npm-debug.log*
 .DS_Store
 cloud_secret/
 **/*.pem
+**/private.wx*.key
+**/upload.key
 services/api/.data/
 services/api/.deploy/
 apps/admin-web/dist/
@@ -19,3 +21,6 @@ archive/legacy/
 herouipr_v3/
 .playwright-cli/
 output/playwright/
+
+# Private roster workbook and original/processed player photos
+players_info/

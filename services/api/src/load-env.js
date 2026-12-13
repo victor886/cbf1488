@@ -5,3 +5,5 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.resolve(here, '../../../.local/api.env') })
 dotenv.config({ path: path.resolve(here, '../.env') })
+
+dotenv.config({ path: path.resolve(here, '../../../.local/wechat/credentials.env') })

@@ -1,0 +1,4 @@
+const api=require('../../utils/cloud-api')
+const present=require('../../utils/presentation')
+const {layout,back}=require('../../utils/layout')
+Page({data:{layout:'',assets:require('../../utils/design-assets')['183-1749'],match:null,result:null,final:null,loading:true,error:''},onLoad(options){this.id=options.id;this.setData({layout:layout()});this.load()},async load(){this.setData({loading:true,error:''});try{const [m,result]=await Promise.all([api.match(this.id),api.matchResults(this.id)]);result.periodScores=(result.periodScores||[]).map(row=>({...row,quarters:(row.quarters||[]).map((value,index)=>({key:'q'+index,value}))}));const games=result.games||[];this.setData({match:present.match(m),result,final:result.published?(games.find(g=>g.round==='决赛')||games[games.length-1]):null,updatedLabel:present.date(result.updatedAt,true),loading:false})}catch(error){this.setData({loading:false,error:error.message})}},goBack:back})

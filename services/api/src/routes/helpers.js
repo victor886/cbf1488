@@ -24,8 +24,10 @@ export function serializeMatch(match, members, memberId) {
       signedAt: item.signedAt
     }
   })
+  const {cancellations = [], ...publicMatch} = match
   return {
-    ...match,
+    ...publicMatch,
+    wasCancelled: Boolean(memberId && cancellations.some(item => item.memberId === memberId)),
     signups,
     registeredCount: signups.length,
     isSignedUp: Boolean(memberId && signups.some(item => item.memberId === memberId)),

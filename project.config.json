@@ -18,13 +18,112 @@
     "miniprogram": {
       "list": [
         {
-          "name": "本地 H5 开发",
-          "pathName": "pages/webview/index",
-          "query": "dev=1",
-          "scene": null
+          "id": 0,
+          "name": "原生云端模式",
+          "pathName": "pages/matches/index",
+          "query": ""
+        },
+        {
+          "id": 1,
+          "name": "Figma 设计预览 · 活动",
+          "pathName": "pages/matches/index",
+          "query": "designPreview=1"
+        },
+        {
+          "id": 2,
+          "name": "Figma 设计预览 · 出勤榜",
+          "pathName": "pages/leaderboard/index",
+          "query": "designPreview=1"
+        },
+        {
+          "id": 3,
+          "name": "Figma 设计预览 · 队员",
+          "pathName": "pages/members/index",
+          "query": "designPreview=1"
+        },
+        {
+          "id": 4,
+          "name": "Figma 设计预览 · 我的",
+          "pathName": "pages/profile/index",
+          "query": "designPreview=1"
+        },
+        {
+          "id": 5,
+          "name": "Figma 设计预览 · 比赛详情",
+          "pathName": "pages/match-detail/index",
+          "query": "designPreview=1&id=design-upcoming"
+        },
+        {
+          "id": 6,
+          "name": "Figma 设计预览 · 队员档案",
+          "pathName": "pages/member-detail/index",
+          "query": "designPreview=1&id=m_chen"
+        },
+        {
+          "id": 7,
+          "name": "Figma 设计预览 · 比分",
+          "pathName": "pages/score-detail/index",
+          "query": "designPreview=1&id=design-completed"
+        },
+        {
+          "id": 8,
+          "name": "Figma 设计预览 · 登录",
+          "pathName": "pages/login/index",
+          "query": "designPreview=1"
+        },
+        {
+          "id": 9,
+          "name": "Figma 设计预览 · 比赛中",
+          "pathName": "pages/match-detail/index",
+          "query": "designPreview=1&id=design-live"
+        },
+        {
+          "id": 10,
+          "name": "Figma 设计预览 · 赛果待公布",
+          "pathName": "pages/match-detail/index",
+          "query": "designPreview=1&id=design-upcoming&tab=results"
+        },
+        {
+          "id": 11,
+          "name": "Figma 设计预览 · 比赛中赛果",
+          "pathName": "pages/match-detail/index",
+          "query": "designPreview=1&id=design-live&tab=results"
+        },
+        {
+          "id": 12,
+          "name": "Figma 设计预览 · 对阵与比分",
+          "pathName": "pages/match-detail/index",
+          "query": "designPreview=1&id=design-completed&tab=results"
+        },
+        {
+          "id": 13,
+          "name": "Figma 设计预览 · 报名队员",
+          "pathName": "pages/roster/index",
+          "query": "designPreview=1&id=design-upcoming"
         }
       ]
     }
   },
-  "libVersion": "latest"
+  "libVersion": "latest",
+  "cloudfunctionRoot": "services/api/cloudfunctions/",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "scripts"
+      },
+      {
+        "type": "folder",
+        "value": "node_modules"
+      },
+      {
+        "type": "folder",
+        "value": "miniprogram_npm"
+      },
+      {
+        "type": "folder",
+        "value": "tests"
+      }
+    ]
+  }
 }

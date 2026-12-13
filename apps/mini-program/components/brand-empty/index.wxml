@@ -1,0 +1,1 @@
+<view class="brand-empty {{inline ? 'inline' : ''}}" role="status"><view class="empty-content"><image class="brand-logo" src="/assets/figma/103-762-imgCbf1488Logo.png" mode="aspectFit" /><text>{{message}}</text></view></view>

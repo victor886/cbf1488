@@ -1,0 +1,18 @@
+.matches-screen { padding-left:0;padding-right:0;padding-top:calc(var(--status-height, 84.6154rpx));padding-bottom:176.9231rpx; }
+.activity-header { height:76.9231rpx;padding:0 38.4615rpx;display:flex;align-items:center;font-size:36.5385rpx;font-weight:700;line-height:57.6923rpx; }
+.activity-content { padding:11.5385rpx 26.9231rpx 30.7692rpx; }
+.search { height:92.3077rpx;width:100%;border:1.9231rpx solid rgba(255,255,255,.24);border-radius:23.0769rpx;padding:0 26.9231rpx;background:rgba(255,255,255,.11);font-size:26.9231rpx; }
+.search-placeholder { color:#99b0cc; }
+.filters { display:flex;align-items:center;gap:15.3846rpx;height:61.5385rpx;margin:23.0769rpx 0 26.9231rpx; }
+.filter { display:flex;align-items:center;justify-content:center;width:123.0769rpx;height:53.8462rpx;padding:3.8462rpx 15.3846rpx;border-radius:23.0769rpx;color:#b0c9e3;background:#143b72;font-size:25rpx;line-height:38.4615rpx; }
+.filter:first-child {width:92.3077rpx;}.filter:last-child { background:#0a1c3d; }.filter.selected { background:#1d4ed8;color:#f5fcff;font-weight:700; }
+.match-list { display:flex;flex-direction:column;gap:26.9231rpx; }
+.match-card { position:relative;height:315.3846rpx;padding:30.7692rpx;border:1.9231rpx solid rgba(125,156,194,.45);border-radius:46.1538rpx;background:#22395d;overflow:hidden; }
+.card-title { display:block;height:50.0000rpx;font-size:30.7692rpx;font-weight:700;line-height:46.1538rpx;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:53.8462rpx; }
+.meta { display:flex;flex-direction:column;gap:3.8462rpx;margin-top:19.2308rpx;padding-right:134.6154rpx;font-size:26.9231rpx;line-height:40.3846rpx;color:#abc2db; }
+.meta text { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.roster { display:flex;align-items:center;gap:19.2308rpx;height:50.0000rpx;margin-top:19.2308rpx;font-size:23.0769rpx;color:#99b0cc; }
+.avatars { display:flex; }.avatars .avatar { height:50.0000rpx;width:50.0000rpx;margin-right:-13.4615rpx;border:1.9231rpx solid #22395d;background:#d4eaff;color:#5da5e6; }.avatars .avatar:last-child {margin-right:0;}
+.cover { position:absolute;right:30.7692rpx;top:103.8462rpx;width:123.0769rpx;height:153.8462rpx;border-radius:19.2308rpx; }
+.status { position:absolute;right:0;top:0;width:115.3846rpx;height:42.3077rpx;border-radius:0 46.1538rpx 0 26.9231rpx;text-align:center;line-height:42.3077rpx;font-size:23.0769rpx; }
+.status.upcoming {background:#78d1e8;color:#0f3852;}.status.live {background:#bc4d1c;color:#fff;}.status.completed {background:#50637c;color:#c6d3e3;}

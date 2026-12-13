@@ -1,10 +1,57 @@
 {
-  "pages": ["pages/webview/index"],
+  "pages": [
+    "pages/matches/index",
+    "pages/leaderboard/index",
+    "pages/members/index",
+    "pages/profile/index",
+    "pages/match-detail/index",
+    "pages/member-detail/index",
+    "pages/login/index",
+    "pages/score-detail/index",
+    "pages/settings/index",
+    "pages/roster/index",
+    "pages/records/index",
+    "pages/identity-switch/index",
+    "pages/create-match/index",
+    "pages/member-confirmation/index"
+  ],
   "window": {
     "navigationStyle": "custom",
     "backgroundColor": "#0b1531",
     "backgroundTextStyle": "light"
   },
+  "tabBar": {
+    "custom": true,
+    "color": "#91a8c5",
+    "selectedColor": "#73e5f7",
+    "backgroundColor": "#101f3a",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/matches/index",
+        "text": "活动"
+      },
+      {
+        "pagePath": "pages/leaderboard/index",
+        "text": "出勤榜"
+      },
+      {
+        "pagePath": "pages/members/index",
+        "text": "队员"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
   "style": "v2",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "design-background": "/components/design-background/index",
+    "design-tabs": "/custom-tab-bar/index",
+    "confirm-dialog": "/components/confirm-dialog/index",
+    "brand-empty": "/components/brand-empty/index"
+  }
 }

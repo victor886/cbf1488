@@ -106,10 +106,10 @@ export function CreateMatchScreen({ onBack, onCreated }: { onBack: () => void; o
 
   if (step === 2) {
     return (
-      <PageFrame>
+      <PageFrame wide>
         <View style={styles.screen}>
-          <PageHeader title="补充比赛信息" onBack={previousStep} />
-          <ScrollView contentContainerStyle={styles.optionalContent} showsVerticalScrollIndicator={false}>
+          <PageHeader title="补充比赛信息" onBack={previousStep} wide />
+          <ScrollView className="admin-wide-scroll" contentContainerStyle={styles.optionalContent} showsVerticalScrollIndicator={false}>
             <Text style={styles.formStep}>2 / 2 比赛内容</Text>
             <View style={styles.optionalTags}>{["5人制", "均衡分组", "新人友好"].map((tag) => <Chip key={tag} color="default" variant="soft" size="sm" className="bg-white/10"><Chip.Label className="text-[#b0c9e3]">{tag}</Chip.Label></Chip>)}</View>
             <FormField label="比赛说明（选填）"><Input accessibilityLabel="比赛说明" value={description} onChangeText={setDescription} placeholder="友谊交流，按到场情况均衡分组。" placeholderTextColor="#b0c9e3" style={styles.figmaInput} className="rounded-2xl bg-white/10 px-3 text-[#f5fcff]" /></FormField>
@@ -131,7 +131,7 @@ export function CreateMatchScreen({ onBack, onCreated }: { onBack: () => void; o
             <Text style={styles.optionalNote}>报名免费 · 沿用社区预付费方式</Text>
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
           </ScrollView>
-          <View style={styles.detailAction}><Button isDisabled={mediaBusy} variant="primary" onPress={() => { setStep(3); setError(""); }} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">预览比赛</Button.Label></Button></View>
+          <View className="admin-wide-actions" style={styles.detailAction}><Button isDisabled={mediaBusy} variant="primary" onPress={() => { setStep(3); setError(""); }} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">预览比赛</Button.Label></Button></View>
         </View>
       </PageFrame>
     );
@@ -139,10 +139,10 @@ export function CreateMatchScreen({ onBack, onCreated }: { onBack: () => void; o
 
   if (step === 3) {
     return (
-      <PageFrame>
+      <PageFrame wide>
         <View style={styles.screen}>
-          <PageHeader title="发布预览" onBack={previousStep} />
-          <ScrollView contentContainerStyle={styles.previewScroll} showsVerticalScrollIndicator={false}>
+          <PageHeader title="发布预览" onBack={previousStep} wide />
+          <ScrollView className="admin-wide-scroll" contentContainerStyle={styles.previewScroll} showsVerticalScrollIndicator={false}>
             <Card style={styles.previewCard} className="rounded-3xl border border-white/20 bg-[#22395d] p-4">
               <View style={styles.previewStatus}><Text style={styles.previewStatusText}>未开始</Text></View>
               <Text style={styles.previewTitle}>{title}</Text>
@@ -158,17 +158,17 @@ export function CreateMatchScreen({ onBack, onCreated }: { onBack: () => void; o
             <Text style={styles.previewFootnote}>图片、视频与说明均可留空</Text>
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
           </ScrollView>
-          <View style={styles.detailAction}><Button isDisabled={busy} variant="primary" onPress={() => { void submit(); }} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">{busy ? "正在发布…" : "确认发布"}</Button.Label></Button></View>
+          <View className="admin-wide-actions" style={styles.detailAction}><Button isDisabled={busy} variant="primary" onPress={() => { void submit(); }} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">{busy ? "正在发布…" : "确认发布"}</Button.Label></Button></View>
         </View>
       </PageFrame>
     );
   }
 
   return (
-    <PageFrame>
+    <PageFrame wide>
       <View style={styles.screen}>
-        <PageHeader title="新建比赛" onBack={previousStep} />
-        <ScrollView contentContainerStyle={styles.formContent} showsVerticalScrollIndicator={false}>
+        <PageHeader title="新建比赛" onBack={previousStep} wide />
+        <ScrollView className="admin-wide-scroll" contentContainerStyle={styles.formContent} showsVerticalScrollIndicator={false}>
           <Text style={styles.formStep}>1 / 2 基本信息</Text>
           <FormField label="比赛名称 *"><Input accessibilityLabel="比赛名称" value={title} onChangeText={setTitle} placeholder="请输入比赛名称" placeholderTextColor="#b0c9e3" style={styles.figmaInput} className="rounded-2xl bg-white/10 px-3 text-[#f5fcff]" /></FormField>
           <FormField label="比赛时间 *"><Pressable onPress={() => setTimeScreen(true)}><Input accessibilityLabel="比赛时间" editable={false} value={timeSelected ? `${formatDateTime(startAt).date} ${formatDateTime(startAt).time}–${formatDateTime(endAt).time}` : ""} placeholder="请选择开始与结束时间" placeholderTextColor="#b0c9e3" style={styles.figmaInput} className="rounded-2xl bg-white/10 px-3 text-[#f5fcff]" /></Pressable></FormField>
@@ -177,7 +177,7 @@ export function CreateMatchScreen({ onBack, onCreated }: { onBack: () => void; o
           <FormField label="报名截止 *"><Pressable onPress={() => setTimeScreen(true)}><Input accessibilityLabel="报名截止时间" editable={false} value={timeSelected ? `${formatDateTime(signupDeadline).date} ${formatDateTime(signupDeadline).time}` : ""} placeholder="请选择报名截止时间" placeholderTextColor="#b0c9e3" style={styles.figmaInput} className="rounded-2xl bg-white/10 px-3 text-[#f5fcff]" /></Pressable></FormField>
           {showValidation ? <Text style={styles.validationText}>{error}</Text> : null}
         </ScrollView>
-        <View style={styles.detailAction}><Button variant="primary" onPress={nextStep} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">下一步</Button.Label></Button></View>
+        <View className="admin-wide-actions" style={styles.detailAction}><Button variant="primary" onPress={nextStep} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">下一步</Button.Label></Button></View>
       </View>
     </PageFrame>
   );
@@ -192,9 +192,9 @@ function SelectMatchTimeScreen({ date, startTime, onBack, onConfirm }: { date: s
   const dateValue = { value: startAt.slice(0, 19), label: formatDateTime(startAt).date };
 
   return (
-    <PageFrame>
+    <PageFrame wide>
       <View style={styles.screen}>
-        <PageHeader title="选择比赛时间" onBack={onBack} />
+        <PageHeader title="选择比赛时间" onBack={onBack} wide />
         <View style={styles.timePickerContent}>
           <Text style={styles.timePickerHint}>选择开始与结束时间</Text>
           <Card style={styles.timePickerCard} className="rounded-3xl border border-white/20 bg-[#22395d] p-4">
@@ -231,7 +231,7 @@ function SelectMatchTimeScreen({ date, startTime, onBack, onConfirm }: { date: s
             </View>
           </Card>
         </View>
-        <View style={styles.detailAction}><Button variant="primary" onPress={() => onConfirm(selectedDate, selectedTime)} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">确定时间</Button.Label></Button></View>
+        <View className="admin-wide-actions" style={styles.detailAction}><Button variant="primary" onPress={() => onConfirm(selectedDate, selectedTime)} className="h-12 w-full rounded-xl bg-[#1d4ed8]"><Button.Label className="text-white">确定时间</Button.Label></Button></View>
       </View>
     </PageFrame>
   );

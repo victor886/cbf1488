@@ -119,7 +119,11 @@ export function clearSession(): void {
   if (typeof window !== "undefined") window.localStorage.removeItem(SESSION_KEY);
 }
 
+export type PendingBinding = { accountId: string; phone: string; memberId: string | null; memberName: string; requestedAt?: string };
+
 export const api = {
+  pendingBindings: () => request<PendingBinding[]>("/admin/bindings"),
+  confirmBinding: (accountId: string, memberId: string) => request("/admin/bindings/" + encodeURIComponent(accountId), { method: "POST", body: JSON.stringify({ memberId }) }),
   baseUrl: apiBase,
   currentUser: () => request<Session["user"]>("/auth/me"),
   matches: (status = "all") => request<Match[]>(`/matches?status=${encodeURIComponent(status)}`),

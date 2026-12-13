@@ -1,53 +1,48 @@
 # CBF1488 社区篮球
 
-CBF1488 的小程序入口、H5/管理后台和统一 Node API。移动端页面依据 Figma `gAOEWELSEZzC7ZEB1ERLjs` 实现，HeroUI Native 组件通过 React Native Web 在 H5 中复用，小程序保留轻量微信原生 WebView 外壳。
+CBF1488 的原生微信小程序、PC 管理后台和统一 Node API。页面以 Figma `gAOEWELSEZzC7ZEB1ERLjs` 为依据。小程序使用 WXML/WXSS，通过官方 CloudBase JS SDK 调用独立环境中的事件函数。目标环境固定为 `huge-ocelot-d9gufllb9595dcbcc`；本地微信模拟器的真实登录和公开查询已验证通过。
 
 ## 工程目录
 
 ```text
 apps/
-  mini-program/    微信原生 WebView 壳，体验版从这里上传
-  admin-web/       HeroUI Native H5、PC 入口站和管理后台
+  mini-program/    原生微信小程序，体验版从这里上传
+  admin-web/       PC 入口站和管理后台（仍有历史移动 Web 页面）
 services/
   api/              Node.js / Express 统一业务 API
     cloudbase/      CloudBase HTTP 云函数启动适配
+    cloudfunctions/ CloudBase 事件函数，小程序公开查询入口
 .local/             本机凭据与临时配置（Git 忽略）
 ```
 
-比赛、队员、出勤和充值规则只在 `services/api` 维护。`apps/mini-program` 负责微信容器入口，H5 页面和图片静态资源放在 `apps/admin-web`，微信主包不包含整套图片或前端组件库。
+比赛、队员、出勤和充值规则只在 `services/api` 维护。`apps/mini-program` 实现原生页面；`cbf1488-mini` 事件函数只转发允许的公开查询到统一 API。React Native/HeroUI Native 组件不能直接作为微信 WXML 组件运行。
 
 ## 域名规划
 
 | 域名 | 用途 |
 |---|---|
 | `cbf1488.com` | 跳转到 `www.cbf1488.com` |
-| `www.cbf1488.com` | PC 介绍站；`/?surface=mini` 为小程序 H5 |
+| `www.cbf1488.com` | PC 介绍站 |
 | `admin.cbf1488.com` | Web 管理后台（当前社区管理，后续可加入 CDN 管理界面） |
 | `api.cbf1488.com` | 统一 Node API |
 | `cdn.cbf1488.com` | 后续静态媒体/CDN 域名 |
 
 介绍站只写 CBF1488 篮球活动的真实范围。CloudBase 默认测试静态域名已部署；自定义域名备案、HTTPS、DNS 和微信业务域名尚未配置。
 
-## 本地运行
+## 本地体验小程序
 
-需要 Node.js 20 或更新 LTS 版本。在仓库根目录安装依赖并启动两个进程：
+需要 Node.js 20 或更新版本。执行 `npm install` 后，用微信开发者工具导入仓库根目录；`project.config.json` 指向 `apps/mini-program/`。点击编译后直接连接 `huge-ocelot-d9gufllb9595dcbcc`，无需本地 API、PostgreSQL、Docker 或 JSON 演示数据库。
 
-```sh
-npm install
-npm run dev:api
-npm run dev:admin
-```
+业务数据使用 CloudBase PG，图片/视频上传使用 CloudBase PG Storage 的 `cbf1488-media` bucket。Figma 图标和背景属于随包的静态 UI 素材。正式业务列表为空时显示空状态，不自动生成假比赛和队员。
 
-管理后台和 H5 默认调用 `http://localhost:1488/api`。用浏览器访问 Expo 输出的本地地址；`?surface=mini`、`?surface=admin`、`?surface=public` 可分别打开移动端界面、管理后台和 PC 介绍站。API 首次启动时自动准备 JSON 演示数据，不需要云端账号或数据库。
-
-微信开发者工具可导入仓库根目录（`project.config.json` 指向 `apps/mini-program/`）或直接导入 `apps/mini-program/`。选择“本地 H5 开发”编译模式可通过 `?dev=1` 加载本机 `http://localhost:8081/?surface=mini`；真机访问需给设备可达的 HTTPS 页面地址。
+管理后台如需本地修改可单独运行 `npm run dev:admin`，并将 `EXPO_PUBLIC_API_BASE` 配置为 CloudBase API；本轮没有发布管理后台。
 
 ## 环境与凭据
 
 - API 本地配置：`.local/api.env`，模板见 `services/api/.env.example`。
 - 微信 AppSecret、上传私钥、CloudBase 环境凭据放在根目录 `.local/`，不要放进 Git。
 - `project.config.json` 中的 AppID 是小程序公开标识，不是 AppSecret。
-- 本地登录使用演示账号；正式微信登录和小程序体验版上传尚未完成。
+- 小程序已接入微信手机号登录、已建档队员匹配、报名/取消及个人记录；完整手机号授权需要本人真机确认。管理后台正式管理员登录、小程序体验版发布另行完成。
 
 ## 工程文档
 

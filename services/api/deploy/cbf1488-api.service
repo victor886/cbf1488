@@ -1,0 +1,23 @@
+[Unit]
+Description=CBF1488 read-only matches API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=cbf1488
+Group=cbf1488
+WorkingDirectory=/opt/cbf1488
+EnvironmentFile=/etc/cbf1488/production.env
+ExecStart=/usr/local/bin/node /opt/cbf1488/services/api/src/index.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

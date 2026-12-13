@@ -1,0 +1,12 @@
+.background { position:fixed;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(90deg,#0b1531 0%,#143b72 48%,#0a1c3d 100%);z-index:0; }
+.background.leaderboard { background:linear-gradient(90deg,#071a2c 0%,#0b2a4a 55%,#0a1f3a 100%); }
+.glow,.profile-blue,.profile-cyan { position:absolute; }
+.lower { left:334.6154rpx;top:938.4615rpx;width:619.2308rpx;height:619.2308rpx; }
+.left { left:-307.6923rpx;top:457.6923rpx;width:773.0769rpx;height:773.0769rpx; }
+.upper { left:300.0000rpx;top:-192.3077rpx;width:715.3846rpx;height:715.3846rpx; }
+.profile-blue { left:-396.1538rpx;top:-296.1538rpx;width:965.3846rpx;height:965.3846rpx; }
+.profile-cyan { left:234.6154rpx;top:-415.3846rpx;width:888.4615rpx;height:926.9231rpx; }
+
+.result-gradient {position:absolute;left:-396.1538rpx;top:-415.3846rpx;width:1519.2308rpx;height:2038.4615rpx;}
+
+.team-background {position:absolute;inset:0;width:100%;height:100%;}

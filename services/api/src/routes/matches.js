@@ -32,13 +32,14 @@ export function createMatchesRouter(repository) {
   }))
 
   router.post('/:matchId/signups', requireUser, route(async (req, res) => {
-    if (req.auth.role !== 'member') throw new ApiError(403, 'MEMBER_ONLY', '管理员账号不能报名')
+    if (req.auth.role !== 'member') throw new ApiError(403, 'MEMBER_ONLY', '请先绑定队员身份再报名')
     const member = await memberById(repository, req.auth.id)
     const updated = await repository.mutate('matches', req.params.matchId, match => {
       if (match.status !== 'upcoming') throw new ApiError(409, 'SIGNUP_CLOSED', '这场比赛已停止报名')
-      if (new Date(match.signupDeadline).getTime() <= Date.now()) throw new ApiError(409, 'SIGNUP_CLOSED', '报名已截止')
+      if (!Number.isFinite(Date.parse(match.signupDeadline)) || new Date(match.signupDeadline).getTime() <= Date.now() || new Date(match.startAt).getTime() <= Date.now()) throw new ApiError(409, 'SIGNUP_CLOSED', '报名已截止')
       if (match.signups.some(item => item.memberId === member.id)) throw new ApiError(409, 'ALREADY_SIGNED_UP', '你已经报名了')
       if (match.signups.length >= match.maxPlayers) throw new ApiError(409, 'MATCH_FULL', '名额已满')
+      match.cancellations = (match.cancellations || []).filter(item => item.memberId !== member.id)
       match.signups.push({ memberId: member.id, signedAt: new Date().toISOString() })
       return match
     })
@@ -48,12 +49,13 @@ export function createMatchesRouter(repository) {
   }))
 
   router.delete('/:matchId/signups/me', requireUser, route(async (req, res) => {
-    if (req.auth.role !== 'member') throw new ApiError(403, 'MEMBER_ONLY', '管理员账号没有队员报名')
+    if (req.auth.role !== 'member') throw new ApiError(403, 'MEMBER_ONLY', '请先绑定队员身份')
     const updated = await repository.mutate('matches', req.params.matchId, match => {
       if (match.status !== 'upcoming') throw new ApiError(409, 'CANCEL_CLOSED', '比赛开始后不能取消报名')
-      if (new Date(match.signupDeadline).getTime() <= Date.now()) throw new ApiError(409, 'CANCEL_CLOSED', '报名截止后不能取消报名')
+      if (!Number.isFinite(Date.parse(match.signupDeadline)) || new Date(match.signupDeadline).getTime() <= Date.now() || new Date(match.startAt).getTime() <= Date.now()) throw new ApiError(409, 'CANCEL_CLOSED', '报名截止后不能取消报名')
       const before = match.signups.length
       match.signups = match.signups.filter(item => item.memberId !== req.auth.id)
+      match.cancellations = [...(match.cancellations || []).filter(item => item.memberId !== req.auth.id), {memberId:req.auth.id,cancelledAt:new Date().toISOString()}]
       if (before === match.signups.length) throw new ApiError(409, 'NOT_SIGNED_UP', '当前没有这场比赛的报名记录')
       return match
     })

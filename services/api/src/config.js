@@ -5,9 +5,9 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 
 export const config = {
   env: process.env.NODE_ENV || 'development',
-  seedDemo: process.env.SEED_DEMO_DATA === 'true' || (process.env.NODE_ENV || 'development') !== 'production',
+  seedDemo: false,
   port: Number(process.env.PORT || 1488),
-  storageDriver: process.env.STORAGE_DRIVER || 'local',
+  storageDriver: process.env.STORAGE_DRIVER || 'cloudbase',
   localDataFile: path.resolve(here, '..', process.env.LOCAL_DATA_FILE || '.data/database.json'),
   uploadDir: path.resolve(here, '..', process.env.LOCAL_UPLOAD_DIR || '.data/uploads'),
   databaseUrl: process.env.DATABASE_URL || '',

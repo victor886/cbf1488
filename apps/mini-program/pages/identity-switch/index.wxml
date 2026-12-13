@@ -1,0 +1,10 @@
+<design-background frame="8-138" theme="profile" />
+<view class="screen identity-screen" style="{{layout}}">
+ <view class="back-header"><button class="back-button" bindtap="goBack" disabled="{{busy}}" aria-label="返回"><image src="{{backIcon}}" mode="aspectFit" /></button><text>切换身份</text></view>
+ <text class="identity-eyebrow">一个账号，多种身份</text><text class="identity-title">你当前是{{currentLabel}}</text><text class="identity-copy">选择本次使用的身份，个人记录和队务管理会随之切换。</text>
+ <view wx:if="{{loading}}" class="state"><text>正在读取身份…</text></view>
+ <view wx:else class="role-list"><button wx:for="{{roles}}" wx:key="role" class="role-card {{item.current ? 'current' : ''}}" bindtap="chooseRole" data-role="{{item.role}}" disabled="{{busy}}" aria-label="{{item.title}}，{{item.current ? '当前身份' : '点击切换'}}"><view class="role-symbol"><image src="{{item.icon}}" mode="aspectFit" /></view><view class="role-copy"><text class="role-name">{{item.title}}</text><text class="role-description">{{item.description}}</text></view><text class="role-state">{{item.current ? '使用中' : '切换'}}</text></button></view>
+ <text wx:if="{{pending}}" class="binding-note">队员身份待队务确认绑定，确认后即可报名和查看个人记录。</text>
+ <view wx:if="{{error}}" class="role-error" role="alert"><text>{{error}}</text><button bindtap="retry">重试</button></view>
+</view>
+<view wx:if="{{busy}}" class="switch-layer" catchtouchmove="stop" aria-busy="true"><view class="switch-spinner" /><text>正在切换身份…</text></view>

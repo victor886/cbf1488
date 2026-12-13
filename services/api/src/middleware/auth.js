@@ -4,7 +4,7 @@ import { verifyToken } from '../auth/token.js'
 export function optionalAuth(req, _res, next) {
   const value = req.headers.authorization || ''
   const claims = value.startsWith('Bearer ') ? verifyToken(value.slice(7), config.tokenSecret) : null
-  if (claims) req.auth = { id: claims.sub, role: claims.role }
+  if (claims) req.auth = { id: claims.memberId || claims.sub, accountId: claims.sub, memberId: claims.memberId || null, role: claims.role }
   next()
 }
 

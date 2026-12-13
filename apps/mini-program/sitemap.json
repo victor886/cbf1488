@@ -1,0 +1,4 @@
+{
+  "desc": "CBF1488 mini program page index",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

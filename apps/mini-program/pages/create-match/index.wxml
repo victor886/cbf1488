@@ -1,0 +1,45 @@
+<design-background frame="create-match" />
+<view class="screen create-screen" style="{{layout}}">
+ <view class="create-header"><button class="create-back" bindtap="goBack" disabled="{{busy}}" aria-label="返回">‹</button><text>{{title}}</text></view>
+ <view wx:if="{{!ready}}" class="state">{{error || '正在确认队务身份…'}}</view>
+ <block wx:else>
+  <view wx:if="{{step === 'basic'}}" class="fields">
+   <text class="eyebrow">1 / 2 基本信息</text>
+   <view class="field"><text>比赛名称 *</text><input class="input" placeholder="请输入比赛名称" placeholder-class="placeholder" maxlength="80" value="{{form.title}}" data-field="title" bindinput="input" /></view>
+   <view class="field"><text>比赛时间 *</text><button class="input picker-button {{timeText ? 'filled' : ''}}" bindtap="openTime">{{timeText || '请选择开始与结束时间'}}</button></view>
+   <view class="field"><text>比赛地点 *</text><input class="input" placeholder="请输入场地名称与地址" placeholder-class="placeholder" maxlength="200" value="{{form.location}}" data-field="location" bindinput="input" /></view>
+   <view class="field"><text>最大人数 *</text><input class="input" type="number" placeholder="请输入最大报名人数" placeholder-class="placeholder" maxlength="3" value="{{form.maxPlayers}}" data-field="maxPlayers" bindinput="input" /></view>
+   <view class="field"><text>报名截止 *</text><button class="input picker-button {{deadlineText ? 'filled' : ''}}" data-kind="deadline" bindtap="openTime">{{deadlineText || '请选择报名截止时间'}}</button></view>
+  </view>
+  <view wx:elif="{{step === 'time'}}" class="time-content">
+   <text class="eyebrow">选择开始与结束时间</text>
+   <view class="time-card">
+    <picker mode="date" value="{{picker.day}}" start="{{today}}" data-field="day" bindchange="pick"><view class="date-picker">{{dayLabel}} <text>⌄</text></view></picker>
+    <view class="time-row"><text>开始时间</text><picker mode="time" value="{{picker.start}}" data-field="start" bindchange="pick"><text>{{picker.start}}</text></picker></view>
+    <view class="time-row"><text>结束时间</text><picker mode="time" value="{{picker.end}}" data-field="end" bindchange="pick"><text>{{picker.end}}</text></picker><picker class="end-date" mode="date" value="{{picker.endDay}}" start="{{picker.day}}" data-field="endDay" bindchange="pick"><text>{{picker.endDay === picker.day ? '当日' : picker.endDay}}</text></picker></view>
+    <view class="deadline-row"><text>报名截止</text><picker mode="date" value="{{picker.deadlineDay}}" start="{{today}}" end="{{picker.day}}" data-field="deadlineDay" bindchange="pick"><text>{{picker.deadlineDay}}</text></picker><picker mode="time" value="{{picker.deadline}}" data-field="deadline" bindchange="pick"><text>{{picker.deadline}}</text></picker></view>
+    <view class="time-shortcuts"><button wx:for="{{shortcuts}}" wx:key="*this" data-time="{{item}}" bindtap="quickTime">{{item}}</button></view>
+   </view>
+  </view>
+  <view wx:elif="{{step === 'content'}}" class="content-fields">
+   <text class="eyebrow">2 / 2 比赛内容</text>
+   <view class="tags"><text wx:for="{{form.tags}}" wx:key="*this">{{item}}</text></view>
+   <view class="field"><text>比赛说明（选填）</text><textarea class="input description" maxlength="2000" value="{{form.description}}" placeholder="友谊交流，按到场情况均衡分组。" placeholder-class="placeholder" data-field="description" bindinput="input" auto-height /></view>
+   <view class="media-card"><text class="card-heading">图片与视频</text><text class="hint">选填 · 不添加也可发布</text>
+    <view wx:if="{{images.length}}" class="photo-grid"><view wx:for="{{images}}" wx:key="path" class="photo-item"><image src="{{item.path}}" mode="aspectFill" /><button bindtap="removeImage" data-index="{{index}}" aria-label="移除图片">移除 ×</button></view></view>
+    <view wx:if="{{video}}" class="video-item"><video src="{{video.path}}" /><button bindtap="removeVideo">移除视频 ×</button></view>
+    <view class="media-actions"><button bindtap="chooseImage" disabled="{{images.length >= 9}}">＋ 图片{{images.length ? '（' + images.length + '/9）' : ''}}</button><button bindtap="chooseVideo">{{video ? '更换视频' : '＋ 视频'}}</button></view>
+   </view>
+   <text class="hint footnote">报名免费 · 沿用社区预付费方式</text>
+  </view>
+  <view wx:elif="{{step === 'preview'}}" class="preview-content">
+   <view class="preview-card"><text class="status">未开始</text><text class="preview-title">{{form.title}}</text><text class="preview-time">{{timeText}}</text>
+    <image wx:if="{{images.length}}" class="preview-cover" src="{{images[0].path}}" mode="aspectFill" /><video wx:if="{{video}}" src="{{video.path}}" class="preview-video" />
+    <text class="preview-location">{{form.location}}</text><view class="tags"><text wx:for="{{form.tags}}" wx:key="*this">{{item}}</text></view>
+    <view class="preview-row"><text>报名上限</text><text>{{form.maxPlayers}} 人</text></view><view class="preview-row"><text>截止报名</text><text>{{deadlineText}}</text></view><text wx:if="{{form.description}}" class="preview-description">{{form.description}}</text>
+   </view><text class="hint footnote">图片、视频与说明均可留空</text>
+  </view>
+  <text wx:if="{{error}}" class="form-error" role="alert">{{error}}</text>
+  <view class="create-footer"><button wx:if="{{step === 'basic'}}" class="primary" bindtap="next">下一步</button><button wx:elif="{{step === 'time'}}" class="primary" bindtap="confirmTime">确定时间</button><button wx:elif="{{step === 'content'}}" class="primary" bindtap="preview">预览比赛</button><button wx:else class="primary" bindtap="publish" disabled="{{busy || published}}" loading="{{busy}}">{{busy ? progress : '确认发布'}}</button></view>
+ </block>
+</view>

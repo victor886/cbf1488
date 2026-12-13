@@ -2,5 +2,16 @@
   "name": "@cbf1488/mini-program",
   "version": "1.0.0",
   "private": true,
-  "description": "Native WeChat mini-program source opened by WeChat DevTools"
+  "description": "Native WeChat mini-program source opened by WeChat DevTools",
+  "dependencies": {
+    "@cloudbase/js-sdk": "3.11.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "miniprogram-automator": "0.12.1"
+  },
+  "scripts": {
+    "build:cloudbase": "node scripts/build-cloudbase.cjs",
+    "smoke:cloudbase": "node scripts/smoke-cloudbase.cjs"
+  }
 }
