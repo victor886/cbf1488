@@ -75,8 +75,8 @@ module.exports = {
   health: () => invoke('health'),
   matches: status => readOnly('matches', '/matches?status=' + encodeURIComponent(status || 'all'), { status }),
   match: id => readOnly('match', '/matches/' + encodeURIComponent(id), { id }),
-  members: keyword => invoke('members', { keyword }),
-  member: id => invoke('member', { id }),
+  members: keyword => readOnly('members', '/members?q=' + encodeURIComponent(keyword || ''), { keyword }),
+  member: id => readOnly('member', '/members/' + encodeURIComponent(id), { id }),
   leaderboard: (period, season) => invoke('leaderboard', { period, ...(season ? { season } : {}) }),
   matchResults: id => readOnly('matchResults', '/matches/' + encodeURIComponent(id) + '/results', { id })
 }

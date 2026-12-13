@@ -6,8 +6,8 @@ const profile = process.env.API_PROFILE || 'full'
 let app
 let repository
 
-if (profile === 'matches-readonly') {
-  if (!process.env.DATABASE_URL) throw new Error('The matches-readonly API profile requires DATABASE_URL.')
+if (profile === 'matches-readonly' || profile === 'public-readonly') {
+  if (!process.env.DATABASE_URL) throw new Error('The read-only API profile requires DATABASE_URL.')
   const { Pool } = pg
   repository = new Pool({
     connectionString: process.env.DATABASE_URL,
@@ -36,7 +36,7 @@ if (profile === 'matches-readonly') {
 const host = process.env.HOST || '0.0.0.0'
 const server = app.listen(config.port, host, () => {
   console.log(`CBF1488 API listening on http://127.0.0.1:${config.port}`)
-  console.log(`Storage driver: ${profile === 'matches-readonly' ? 'postgres relational' : config.storageDriver}`)
+  console.log(`Storage driver: ${profile === 'matches-readonly' || profile === 'public-readonly' ? 'postgres relational' : config.storageDriver}`)
 })
 
 async function shutdown(signal) {

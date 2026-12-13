@@ -1,0 +1,9 @@
+name: cbf1488
+channels:
+  - defaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - Pillow==13.0.0
+      - cos-python-sdk-v5==1.9.47

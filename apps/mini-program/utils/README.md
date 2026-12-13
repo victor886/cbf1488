@@ -1,6 +1,6 @@
 # 小程序工具
 
-- `cloud-api.js`：页面的业务数据入口。比赛列表、详情和赛果查询目前直接 GET `api.cbf1488.cn`；其他尚未迁移的动作仍走旧 CloudBase 适配。
+- `cloud-api.js`：页面的业务数据入口。比赛列表、详情、赛果和队员公开资料目前直接 GET `api.cbf1488.cn`；其他尚未迁移的动作仍走旧 CloudBase 适配。
 - `api-config.js`：Lighthouse API 的公开 HTTPS base URL，不包含凭据。
 - `cloudbase.js` / `cloudbase-config.js`：逐步迁移期间保留给尚未切换的页面与登录流程；新比赛列表路径不调用它们。
 - `design-assets.js`：Figma 页面节点到原始本地资源的映射。

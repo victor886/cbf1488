@@ -12,7 +12,7 @@ export function createMatchesReadOnlyApp(pool, options = {}) {
   app.get('/api/health', async (_req, res, next) => {
     try {
       await pool.query('SELECT 1')
-      res.json({ ok: true, data: { name: 'cbf1488-api', storage: 'postgres', profile: 'matches-readonly' } })
+      res.json({ ok: true, data: { name: 'cbf1488-api', storage: 'postgres', profile: 'public-readonly' } })
     } catch (error) {
       next(error)
     }
@@ -43,6 +43,26 @@ export function createMatchesReadOnlyApp(pool, options = {}) {
       const { rowCount } = await pool.query('SELECT 1 FROM matches WHERE id = $1', [req.params.matchId])
       if (!rowCount) throw new ApiError(404, 'NOT_FOUND', '比赛不存在')
       res.json({ ok: true, data: { published: false, teams: [], games: [], periodScores: [] } })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  app.get('/api/members', async (req, res, next) => {
+    try {
+      const keyword = String(req.query.q || req.query.keyword || '').trim()
+      if (keyword.length > 80) throw new ApiError(400, 'INVALID_FILTER', '搜索内容不能超过 80 个字符')
+      res.json({ ok: true, data: await readMembers(pool, { keyword, cdnBaseUrl }) })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  app.get('/api/members/:memberId', async (req, res, next) => {
+    try {
+      const member = await readMember(pool, { memberId: req.params.memberId, cdnBaseUrl })
+      if (!member) throw new ApiError(404, 'NOT_FOUND', '队员不存在')
+      res.json({ ok: true, data: member })
     } catch (error) {
       next(error)
     }
@@ -130,6 +150,121 @@ async function readMatches(pool, { status, matchId, cdnBaseUrl }) {
       result: { published: false, teams: [], games: [], periodScores: [] }
     }
   })
+}
+
+async function readMembers(pool, { keyword, cdnBaseUrl }) {
+  const { rows } = await pool.query(`
+    SELECT m.id, m.name, m.number, m.position, m.bio, m.is_active,
+           avatar.object_key AS avatar_key,
+           COALESCE(stats.attendance, 0)::integer AS attendance,
+           COALESCE(stats.games, 0)::integer AS games
+    FROM members m
+    LEFT JOIN LATERAL (
+      SELECT object_key
+      FROM member_media mm
+      JOIN media_assets ma ON ma.id = mm.asset_id
+      WHERE mm.member_id = m.id AND mm.role = 'avatar' AND ma.deleted_at IS NULL
+      ORDER BY mm.sort_order, mm.id
+      LIMIT 1
+    ) avatar ON true
+    LEFT JOIN LATERAL (
+      SELECT count(*) FILTER (WHERE mt.status = 'completed') AS attendance,
+             count(*) AS games
+      FROM match_signups s
+      JOIN matches mt ON mt.id = s.match_id
+      WHERE s.member_id = m.id AND s.status = 'signed'
+    ) stats ON true
+    WHERE m.is_active = true
+      AND ($1 = '' OR m.name ILIKE '%' || $1 || '%' OR m.number ILIKE '%' || $1 || '%')
+    ORDER BY m.sort_order, m.number, m.id
+  `, [keyword])
+
+  return rows.map(row => ({
+    id: row.id,
+    name: row.name,
+    number: row.number,
+    position: row.position,
+    avatar: row.avatar_key ? cdnUrl(cdnBaseUrl, row.avatar_key) : '',
+    bio: row.bio,
+    videoUrl: '',
+    scoreAvg: 0,
+    reboundAvg: 0,
+    honors: 0,
+    attendance: row.attendance,
+    games: row.games
+  }))
+}
+
+async function readMember(pool, { memberId, cdnBaseUrl }) {
+  const { rows } = await pool.query(`
+    SELECT m.id, m.name, m.number, m.position, m.bio, m.is_active,
+           avatar.object_key AS avatar_key,
+           video.object_key AS video_key,
+           COALESCE(stats.attendance, 0)::integer AS attendance,
+           COALESCE(stats.games, 0)::integer AS games
+    FROM members m
+    LEFT JOIN LATERAL (
+      SELECT object_key
+      FROM member_media mm
+      JOIN media_assets ma ON ma.id = mm.asset_id
+      WHERE mm.member_id = m.id AND mm.role = 'avatar' AND ma.deleted_at IS NULL
+      ORDER BY mm.sort_order, mm.id
+      LIMIT 1
+    ) avatar ON true
+    LEFT JOIN LATERAL (
+      SELECT object_key
+      FROM member_media mm
+      JOIN media_assets ma ON ma.id = mm.asset_id
+      WHERE mm.member_id = m.id AND mm.role = 'profile_video' AND ma.deleted_at IS NULL
+      ORDER BY mm.sort_order, mm.id
+      LIMIT 1
+    ) video ON true
+    LEFT JOIN LATERAL (
+      SELECT count(*) FILTER (WHERE mt.status = 'completed') AS attendance,
+             count(*) AS games
+      FROM match_signups s
+      JOIN matches mt ON mt.id = s.match_id
+      WHERE s.member_id = m.id AND s.status = 'signed'
+    ) stats ON true
+    WHERE m.id = $1 AND m.is_active = true
+  `, [memberId])
+  if (!rows.length) return null
+
+  const row = rows[0]
+  const { rows: photoRows } = await pool.query(`
+    SELECT mm.id, mm.title, image.object_key, thumbnail.object_key AS thumbnail_key
+    FROM member_media mm
+    JOIN media_assets image ON image.id = mm.asset_id AND image.deleted_at IS NULL
+    LEFT JOIN media_assets thumbnail ON thumbnail.id = mm.thumbnail_asset_id AND thumbnail.deleted_at IS NULL
+    WHERE mm.member_id = $1 AND mm.role = 'gallery'
+    ORDER BY mm.sort_order, mm.id
+  `, [memberId])
+
+  return {
+    id: row.id,
+    name: row.name,
+    number: row.number,
+    position: row.position,
+    avatar: row.avatar_key ? cdnUrl(cdnBaseUrl, row.avatar_key) : '',
+    bio: row.bio,
+    videoUrl: row.video_key ? cdnUrl(cdnBaseUrl, row.video_key) : '',
+    scoreAvg: 0,
+    reboundAvg: 0,
+    honors: 0,
+    attendance: row.attendance,
+    games: row.games,
+    attendanceLabel: '',
+    attendanceStats: { month: 0, season: 0, total: row.attendance },
+    photos: photoRows.map((photo, index) => ({
+      id: photo.id,
+      title: photo.title || `个人照片 ${index + 1}`,
+      kind: 'image',
+      url: cdnUrl(cdnBaseUrl, photo.object_key),
+      thumbUrl: cdnUrl(cdnBaseUrl, photo.thumbnail_key || photo.object_key)
+    })),
+    upcomingMatches: [],
+    completedMatches: []
+  }
 }
 
 function add(map, key, value) {

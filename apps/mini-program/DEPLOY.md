@@ -2,9 +2,10 @@
 
 ## 当前 API 原型
 
-- 比赛列表、比赛详情和赛果查询经 `utils/api-config.js` 直接请求 `https://api.cbf1488.cn`。
+- 比赛列表、比赛详情、赛果、队员列表和队员详情经 `utils/api-config.js` 直接请求 `https://api.cbf1488.cn`。
+- 队员照片通过 `https://cdn.cbf1488.cn` 加载；真机/体验版还需将该域名加入微信后台的 downloadFile 合法域名。
 - 服务器只开放只读 API。比赛详情页显示只读提示，不接受报名操作；其他尚未迁移的接口仍保留原实现。
-- 微信开发者工具项目设置当前 `urlCheck: false`，本机可先验证 API 请求。真机或体验版使用前，必须在微信公众平台将 `https://api.cbf1488.cn` 加入服务器域名的 request 合法域名；我可以按控制台页面带你配置。
+- 微信开发者工具项目设置当前 `urlCheck: false`，本机可先验证 API 请求。真机或体验版使用前，确认微信公众平台已将 `https://api.cbf1488.cn` 配置为 request 合法域名，并将 `https://cdn.cbf1488.cn` 配置为 downloadFile 合法域名；我可以按控制台页面带你配置。
 - 体验版未因这次 API 原型上传；该原型不代表正式发布。
 
 ## 本地预览
