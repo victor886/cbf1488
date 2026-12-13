@@ -51,7 +51,9 @@ def deterministic_id(prefix: str, value: str) -> str:
 
 def csv_block(rows: list[tuple[object, ...]]) -> str:
     buffer = io.StringIO(newline="")
-    writer = csv.writer(buffer, lineterminator="\n")
+    # Quote empty strings explicitly; otherwise PostgreSQL CSV COPY interprets
+    # an unquoted empty field as NULL, which violates members.position NOT NULL.
+    writer = csv.writer(buffer, lineterminator="\n", quoting=csv.QUOTE_ALL)
     writer.writerows(rows)
     return buffer.getvalue()
 
@@ -63,6 +65,7 @@ def make_copy(table: str, columns: str, rows: list[tuple[object, ...]]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--upload", action="store_true", help="Upload the approved player photo variants to COS")
+    parser.add_argument("--prepare-only", action="store_true", help="Prepare the private PostgreSQL import SQL without uploading")
     parser.add_argument("--bucket", default=DEFAULT_BUCKET)
     args = parser.parse_args()
 
@@ -159,7 +162,7 @@ def main() -> None:
                 raise RuntimeError("COS size verification failed; database import SQL was not generated.")
             if index % 25 == 0 or index == len(objects):
                 print(f"COS upload verified: {index}/{len(objects)}")
-    else:
+    elif not args.prepare_only:
         print(f"Dry run verified {len(players)} members and {len(objects)} photo variants; pass --upload to upload.")
         return
 
@@ -201,7 +204,10 @@ COMMIT;
     with os.fdopen(fd, "w") as output:
         output.write("".join(sql))
     os.chmod(SQL_PATH, 0o600)
-    print(f"Uploaded and verified {len(objects)} COS objects for {len(players)} members.")
+    if args.upload:
+        print(f"Uploaded and verified {len(objects)} COS objects for {len(players)} members.")
+    else:
+        print(f"Prepared PostgreSQL import for {len(players)} members and {len(objects)} existing COS objects.")
     print("PostgreSQL import SQL prepared in the Git-ignored .local directory.")
 
 
