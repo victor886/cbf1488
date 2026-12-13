@@ -1,59 +1,62 @@
-# 工程架构
+# CBF1488 工程架构
 
-## 三个工程
+截至 2026-12-13，生产主线已从 CloudBase 转到轻量服务器；迁移仍在进行中。
 
-| 工程 | 路径 | 职责 | 技术 |
+## 工程边界
+
+| 工程 | 路径 | 职责 | 主要技术 |
 |---|---|---|---|
-| 微信小程序 | `apps/mini-program` | 原生页面、微信能力、体验版上传 | WXML / WXSS / JavaScript |
-| PC 管理后台 | `apps/admin-web` | PC 介绍站、管理后台；历史移动 Web 页面待清理 | Expo + React Native Web + HeroUI Native |
-| 统一 API | `services/api` | 身份、权限、比赛、出勤、队员与充值规则 | Node.js + Express |
+| 微信小程序 | `apps/mini-program` | 原生页面、微信登录与用户交互 | WXML / WXSS / JavaScript |
+| 管理后台 | `apps/admin-web` | PC 管理界面 | Expo / React Native Web |
+| 统一 API | `services/api` | 业务规则、鉴权、关系数据读写 | Node.js / Express / PostgreSQL |
 
-## 请求关系
+所有新业务规则进入统一 API。小程序和管理后台不直接访问 PostgreSQL。服务器使用原生 PostgreSQL，不依赖 Docker Compose。
+
+## 当前生产链路
 
 ```mermaid
 flowchart LR
-  Mini[原生微信小程序] -->|CloudBase JS SDK / HTTPS| Event[cbf1488-mini 事件函数]
-  Browser[PC 浏览器] -->|静态页面| Site[www.cbf1488.com PC 站]
-  Admin[管理员浏览器] -->|静态页面| AdminWeb[admin.cbf1488.com]
-  Event -->|查询及鉴权写入 HTTPS JSON| API[统一 Node API]
-  AdminWeb -->|HTTPS JSON| API
-  API --> PG[PostgreSQL 适配层]
-  API --> Media[CloudBase PG Storage 媒体]
+  Mini[微信小程序] -->|HTTPS JSON| API[api.cbf1488.cn<br/>Node.js + systemd]
+  API --> PG[轻量服务器本机 PostgreSQL]
+  Mini -->|图片请求| CDN[cdn.cbf1488.cn]
+  CDN --> COS[腾讯云 COS]
 ```
 
-小程序原生页面不加载网页或 React Native 运行时，设计样式需要以微信原生组件实现。管理后台沿用已有 Web 构建。图片按页面需要使用，后续可将媒体地址切换到 `cdn.cbf1488.com`。
+- Lighthouse Ubuntu 服务器运行 Node API 和 PostgreSQL；Nginx 终止 HTTPS。API 和数据库仅在本机端口监听。
+- PostgreSQL 使用关系表，迁移文件位于 `services/api/db/migrations/`；当前 API 运行 `API_PROFILE=public-readonly`。
+- COS 保存球员图片，CDN 域名为 `cdn.cbf1488.cn`。文件先由受控导入工具上传，业务 API 只返回 CDN URL。
+- 当前生产 API 提供只读比赛与球员查询。比赛表目前为空；不要因此创建假比赛或样例球员。
+- 已导入 17 名球员和 68 张个人照片；头像、照片大图和缩略图合计 153 个 COS 对象。缺失资料清单为 `players_info/processed/未录入名单.md`，原始球员文件不进入 Git。
+- 公开接口不返回手机号。数据库只读 API 角色对 `members.phone` 没有 SELECT 权限。缺失的球衣位置保持空值，不推测补全。
 
-小程序与 API 都使用独立环境 `huge-ocelot-d9gufllb9595dcbcc`（上海、PG）。客户端以官方 `@cloudbase/js-sdk` 内核、认证及云函数模块连接，`signInWithOpenId({ useWxCloud: false })` 在内部调用 `wx.login`，通过已配置的 `WX_MICRO_APP` 身份源获取会话，再调用 `app.callFunction`。身份源 ID 必须与小程序 AppID 一致。该方式无需旧 `cloud1` 账号或原生 `wx.cloud` 的环境关联记录。
+## 小程序请求边界
 
-前端只持有 Publishable Key；AppSecret 存于 CloudBase 身份源的服务端配置。客户端不使用 `.local/api.env` 中的管理 API Key。SDK 以按需打包方式生成到小程序 `vendor/`，当前约 476 KiB。
+- 公开读取由 `apps/mini-program/utils/cloud-api.js` 调用 `utils/api-config.js` 中的 `https://api.cbf1488.cn`。
+- 球员列表与详情：`GET /api/members`、`GET /api/members/:memberId`。列表只加载头像，详情读取照片墙。
+- 图片由 `https://cdn.cbf1488.cn` 提供。微信后台必须配置 `api.cbf1488.cn` 为 request 合法域名、`cdn.cbf1488.cn` 为 downloadFile 合法域名；本机 `urlCheck: false` 不代表真机/体验版已经通过。
+- 其他尚未迁移的登录、写入和管理动作仍可能走旧 CloudBase 适配。迁移完成前保留旧实现和云端数据；不要再向 CloudBase 增加新业务功能，也不要擅自删除现有资源。
 
-## 域名
+## 本地开发工具
 
-- `cbf1488.com`：根域名跳转到 `www.cbf1488.com`。
-- `www.cbf1488.com`：PC 介绍页。
-- `admin.cbf1488.com`：Web 管理后台；当前管理社区业务，后续 CDN 管理功能也放在此管理入口下。
-- `api.cbf1488.com`：统一 API。
-- `cdn.cbf1488.com`：后续媒体/CDN 域名。
+### Conda / Python
 
-`www`、`admin`、`api`、`cdn` 的备案、DNS、HTTPS 和微信平台配置仍待办理，不在本地代码状态中推定为已完成。
+- 环境名：`cbf1488`，Python 3.12。机器上的环境路径为 `/Users/jamesli/miniconda3/envs/cbf1488`。
+- Python 照片校验、COS 上传和数据辅助工具统一通过 `conda run -n cbf1488 --no-capture-output python ...` 执行。
+- 可重建环境：`conda env create -f tools/players-import/environment.yml`；已有环境更新：`conda env update -n cbf1488 -f tools/players-import/environment.yml`。
+- Conda 不负责 Node/npm，也不托管微信开发者工具 GUI。Node 工程使用仓库锁文件和 npm；微信工具是独立的 macOS 应用。
+- 绝不在命令输出中展示 `.local/players-import/players-import.sql` 或云凭据。导入 SQL 包含手机号，且已由 Git ignore 保护。
 
-`api.cbf1488.com` 由 HTTP 云函数/API 接收请求；`www.cbf1488.com` 与 `admin.cbf1488.com` 是静态前端站点，需要单独构建并发布。仅部署云函数不会让 `www` 网站可访问。
+### 微信开发者工具
 
-## API 与云端迁移
+- Apple Silicon Nightly 已安装到 `/Applications/WeChat Developer Tools Nightly.app`，稳定版保留在原位置。当前安装版本为 `2.01.2601082`，来自[微信官方 Nightly 下载页](https://developers.weixin.qq.com/miniprogram/dev/devtools/nightly_backup.html)；安装包 Apple Developer ID 签名、macOS 公证和 DMG 校验均通过。
+- Nightly 是小程序专用编译器/IDE：可打开项目、运行模拟器、检查 Console/Network、预览并上传开发版本。它不运行在 Conda 环境中。
+- 仓库根目录的 `project.config.json` 把 `apps/mini-program/` 指定为源码目录；导入项目时优先打开仓库根目录。
+- 安装后仍需在开发者工具扫码登录。Nightly 自动化命令 `wechatide` 当前未安装/未出现在本机 PATH；在它可用前，不要声称已完成自动模拟器验证或体验版上传，也不要猜命令参数。
+- 体验版上传前先确认代码已提交并推送、对应 API 已部署、合法域名配置正确、目标 AppID 正确。每次记录开发版本号、上传结果和真机验证情况；代码部署、开发版本上传、设为体验版、提交审核是不同状态。
 
-API 当前默认使用 `STORAGE_DRIVER=cloudbase`，经服务端 PG REST 访问共享 PG；不创建本地 JSON 数据，不运行本机 PostgreSQL。标准 `PostgresRepository` 仅保留给后续 Lighthouse 迁移，当前不启用。CloudBase 阶段部署一个 HTTP 云函数 `cbf1488-api`，由它统一接收 `/api/*`；云函数专属的启动入口放在 `services/api/cloudbase/`，打包后生成到 Git 忽略的 `services/api/.deploy/cloudbase-http/`。所有业务规则仍只维护在 `services/api/src/`，小程序和管理后台也只请求这一套 API。
+## 安全和发布
 
-迁移到 Lighthouse 时，使用 `services/api/Dockerfile` 启动同一份 `src/`，再切换到 PostgreSQL TCP repository 和数据库凭据；不需要复制或重写业务路由。CloudBase shared PG 使用原生 SDK/REST，不等同于 TCP 驱动；CloudBase HTTP 云函数的 API Key 只放在函数环境变量中。云函数启动适配只用于 CloudBase。云函数按无状态服务设计，因此生产文件不能写入本地磁盘，媒体当前使用 CloudBase PG Storage；未来迁移时由媒体适配器切换。
-
-生产域名不能直接沿用 CloudBase 默认测试域名。备案完成、证书与 DNS 准备好后，再绑定 `api.cbf1488.com` 和静态站域名；当前域名、证书与微信后台配置均未执行。
-
-小程序和管理后台不直接读写数据库。事件函数源码位于 `services/api/cloudfunctions/cbf1488-mini/`，开放查询、微信登录、本人记录、报名及取消操作。业务令牌随允许的动作转发，队员 ID 由统一 API 的签名会话确定，不能直接信任客户端传来的用户 ID。迁移 API 时可配置函数的 `API_BASE_URL`。
-
-## 凭据与发布边界
-
-- `.env`、微信 AppSecret、上传私钥及 CloudBase 凭据不得提交。
-- 本机秘密统一放在 Git 忽略的 `.local/`；服务端运行变量通过运行环境/CI Secret 注入。
-- 默认只运行本地演示。未经显式要求，不执行腾讯云部署、微信上传或平台配置。
-- 状态汇报分别记录本地可用、云端已部署、小程序体验版已上传。
-
-CloudBase 参考：[HTTP 云函数 Node.js 快速开始](https://docs.cloudbase.net/cloud-function/quickstart/httpfunc/nodejs)、[HTTP 函数路由](https://docs.cloudbase.net/cloud-function/develop/function-routing)、[文档型数据库与外部连接](https://cloud.tencent.com/document/product/876/46897)、[HTTP 访问服务与自定义域名](https://cloud.tencent.com/document/product/876/122894)。
+- `.env`、微信上传私钥、腾讯云 SecretId/SecretKey、数据库密码和证书私钥不得进入 Git、文档、命令回显或小程序包。
+- `players_info/`、`.local/players-import/`、`private-config/` 保存忽略的本地输入与凭据。不能为了方便把它们加到 Git。
+- 云端发布、微信上传和数据写入仅在用户明确授权的范围内执行。状态汇报区分本地可用、服务器已部署、体验版已上传及真机已验证。
+- 正式发布边界和记录格式见仓库根目录 `RELEASE.md`；API 服务器操作见 `services/api/DEPLOY.md`；小程序域名/上传检查见 `apps/mini-program/DEPLOY.md`。

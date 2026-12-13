@@ -1,5 +1,7 @@
 # API 构建脚本
 
+> `package-cloudbase-http.js` 和 `cloudbase-*-smoke.js` 是旧 CloudBase 工作流遗留，仅供用户明确要求时做迁移核对。新的服务器生产路径是 Lighthouse API + 原生 PostgreSQL；不要把旧脚本用于当前生产部署，也不要为新业务添加 CloudBase 资源。Python 球员/图片导入统一使用 Conda `cbf1488`，见 `PLAYER-IMPORT.md`。
+
 `package-cloudbase-http.js` 将 `src/`、API 依赖清单和 `cloudbase/scf_bootstrap` 组装到 Git 忽略的 `.deploy/cloudbase-http/`，并在产物目录安装生产依赖，供后续部署为单个 CloudBase HTTP 云函数。产物不包含本地数据、`.env` 或 Dockerfile。
 
 `migrate-postgres.js` 按版本顺序执行 `db/migrations/*.sql`，连接地址从 `DATABASE_URL` 读取。共享环境新增结构时只添加 migration，不改写已执行文件。

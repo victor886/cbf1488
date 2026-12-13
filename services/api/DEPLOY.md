@@ -31,6 +31,6 @@ sudo systemctl restart cbf1488-api
 
 重新部署时更新 `/opt/cbf1488` 代码，在仓库根目录运行 `npm ci --omit=dev --workspace @cbf1488/api`，再重启服务。数据库 migration 以本机 PostgreSQL peer 方式执行：`sudo -u postgres env DATABASE_URL=postgresql:///cbf1488?host=/var/run/postgresql /usr/local/bin/node /opt/cbf1488/services/api/scripts/migrate-postgres.js`。PostgreSQL 备份使用 `pg_dump`；正式切换前需配置每日离机备份并验证恢复。
 
-队员资料和照片迁移通过本地 Conda 环境 `cbf1488` 运行；依赖规格在 `tools/players-import/environment.yml`，源码/照片清单留在 Git 忽略的 `players_info` 与 `.local/players-import`，COS 凭据位于 Git 忽略的 `private-config`。先运行 `python tools/players-import/import_roster.py` 校验本地源文件；确认后加 `--upload` 上传 COS，并生成权限为 `0600` 的 PostgreSQL 导入脚本。上传只写 COS 对象和 PostgreSQL 展示字段；手机号不返回给公开 API。
+队员资料和照片迁移通过本地 Conda 环境 `cbf1488` 运行；依赖规格在 `tools/players-import/environment.yml`，源码/照片清单留在 Git 忽略的 `players_info` 与 `.local/players-import`，COS 凭据位于 Git 忽略的 `private-config`。所有 Python 命令使用 `conda run -n cbf1488 --no-capture-output python ...`，不要调用系统 Python。默认运行 `conda run -n cbf1488 --no-capture-output python tools/players-import/import_roster.py` 只校验本地源文件；`--prepare-only` 仅生成权限为 `0600` 的 PostgreSQL 导入 SQL；只有明确要上传并确认清单后才加 `--upload`。生成的 SQL 含手机号，禁止打印、提交或发送到聊天/日志。上传只写 COS 对象和 PostgreSQL 展示字段；手机号不返回给公开 API。
 
 这不是整套迁移完成：其他路由、报名写入和管理后台需继续迁移。正式发布需遵循根目录 [RELEASE.md](../../RELEASE.md)，API 原型部署不会标为正式发布。
